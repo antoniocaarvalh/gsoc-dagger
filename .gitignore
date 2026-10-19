@@ -1,0 +1,15 @@
+# Ambiente Julia: o Manifest tem caminhos deste computador; recrie com `julia setup.jl`
+Manifest.toml
+
+# Nunca subir chaves (a do Jev vem da variável de ambiente TYPESAFE_API_KEY)
+.env
+.env.*
+*.key
+*.pem
+
+# Arquivos do sistema e de editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp

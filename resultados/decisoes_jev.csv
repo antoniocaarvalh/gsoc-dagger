@@ -1,0 +1,167 @@
+instrucoes,funcao,padrao,processo_jev,confianca,processo_oraculo,copias_jev,copias_oraculo,latencia_ms
+original,matmatmul!,"rw@2 r@2 r@2",2,0.99,2,0,0,1245.3
+original,matmatmul!,"rw@2 r@4 r@3",2,0.77,2,2,2,650.6
+original,matmatmul!,"rw@5 r@3 r@4",5,0.95,5,2,2,637.2
+original,matmatmul!,"rw@5 r@5 r@5",5,0.99,5,0,0,443.2
+original,matmatmul!,"rw@3 r@3 r@2",3,0.97,3,1,1,636.9
+original,matmatmul!,"rw@3 r@5 r@3",3,0.97,3,1,1,703.4
+original,matmatmul!,"rw@4 r@2 r@4",4,0.97,4,1,1,653.9
+original,matmatmul!,"rw@4 r@4 r@5",4,0.98,4,1,1,606.9
+original,matmatmul!,"rw@1 r@2 r@2",2,0.46,1,2,2,638.8
+original,matmatmul!,"rw@1 r@4 r@3",1,0.8,1,2,2,595.8
+original,matmatmul!,"rw@3 r@2 r@2",3,0.51,3,2,2,645.3
+original,matmatmul!,"rw@4 r@4 r@3",4,0.98,4,1,1,634.0
+original,matmatmul!,"rw@4 r@2 r@2",4,0.39,4,2,2,648.3
+original,matmatmul!,"rw@5 r@4 r@3",5,0.92,5,2,2,648.3
+original,matmatmul!,"rw@5 r@2 r@2",5,0.66,5,2,2,641.9
+original,ishermitian,"r@?",1,0.67,1,0,0,616.1
+original,ishermitian,"r@5",5,1.0,5,0,0,687.5
+original,ishermitian,"r@2",2,1.0,2,0,0,637.0
+original,is_cross_hermitian,"r@3 r@4",3,0.85,3,1,1,659.7
+original,is_cross_hermitian,"r@2 r@2",2,1.0,2,0,0,648.8
+original,is_cross_hermitian,"r@4 r@3",4,0.64,3,1,1,629.0
+original,is_cross_hermitian,"r@5 r@5",5,1.0,5,0,0,658.9
+original,potrf_checked!,"rw@2",2,0.99,2,0,0,642.0
+original,trsm!,"r@2 rw@4",4,0.38,4,1,1,409.8
+original,trsm!,"r@2 rw@2",2,1.0,2,0,0,662.5
+original,syrk!,"r@4 rw@5",5,0.56,5,1,1,642.0
+original,gemm!,"r@4 r@2 rw@3",3,0.68,3,2,2,631.2
+original,gemm!,"r@4 r@4 rw@5",4,0.44,5,2,2,672.8
+original,syrk!,"r@2 rw@2",2,1.0,2,0,0,668.3
+original,gemm!,"r@2 r@4 rw@4",4,0.93,4,1,1,665.9
+original,gemm!,"r@2 r@2 rw@2",2,1.0,2,0,0,660.5
+original,potrf_checked!,"rw@5",5,1.0,5,0,0,652.0
+original,trsm!,"r@5 rw@3",3,0.4,3,1,1,663.0
+original,trsm!,"r@5 rw@4",4,0.54,4,1,1,679.5
+original,syrk!,"r@3 rw@2",2,0.74,2,1,1,700.9
+original,gemm!,"r@3 r@4 rw@4",4,0.88,4,1,1,485.8
+original,gemm!,"r@3 r@3 rw@2",3,0.52,2,2,2,649.6
+original,gemm!,"r@4 r@3 rw@3",3,0.91,3,1,1,444.4
+original,gemm!,"r@4 r@4 rw@4",4,1.0,4,0,0,719.4
+original,trsm!,"r@2 rw@3",3,0.42,3,1,1,678.7
+original,gemm!,"r@3 r@3 rw@3",3,1.0,3,0,0,683.2
+original,gemm!,"r@4 r@5 rw@5",5,0.97,5,1,1,671.3
+original,gemm!,"r@4 r@1 rw@5",5,0.53,5,2,2,718.4
+original,gemm!,"r@2 r@5 rw@4",4,0.69,4,2,2,649.4
+original,gemm!,"r@2 r@1 rw@4",4,0.63,4,2,2,655.6
+original,syrk!,"r@5 rw@5",5,1.0,5,0,0,707.0
+original,gemm!,"r@5 r@2 rw@3",3,0.57,3,2,2,632.4
+original,gemm!,"r@5 r@5 rw@5",5,1.0,5,0,0,659.3
+original,gemm!,"r@5 r@1 rw@5",5,0.99,5,1,1,714.9
+original,syrk!,"r@1 rw@5",5,0.89,5,1,1,663.2
+original,potrf_checked!,"rw@1",1,1.0,1,0,0,606.4
+original,trsm!,"r@1 rw@2",2,0.69,2,1,1,645.4
+original,trsm!,"r@1 rw@5",5,0.73,5,1,1,687.5
+original,trsm!,"r@1 rw@3",3,0.48,3,1,1,418.8
+original,gemm!,"r@3 r@4 rw@2",2,0.74,2,2,2,694.4
+original,gemm!,"r@3 r@5 rw@4",4,0.75,4,2,2,646.8
+original,gemm!,"r@3 r@5 rw@2",2,0.68,2,2,2,431.3
+original,gemm!,"r@3 r@1 rw@5",5,0.56,5,2,2,691.4
+original,gemm!,"r@4 r@5 rw@1",1,0.71,1,2,2,654.2
+original,syrk!,"r@4 rw@2",2,0.61,2,1,1,679.4
+original,gemm!,"r@4 r@5 rw@2",2,0.69,2,2,2,720.4
+original,gemm!,"r@4 r@1 rw@2",2,0.73,2,2,2,645.6
+original,gemm!,"r@5 r@5 rw@2",5,0.54,2,2,2,648.6
+original,syrk!,"r@5 rw@2",2,0.69,2,1,1,601.0
+original,gemm!,"r@5 r@1 rw@3",3,0.63,3,2,2,692.6
+original,trsm!,"r@1 rw@4",4,0.66,4,1,1,645.0
+original,syrk!,"r@4 rw@4",4,1.0,4,0,0,646.7
+original,gemm!,"r@4 r@5 rw@4",4,0.99,4,1,1,635.6
+original,syrk!,"r@5 rw@1",1,0.59,1,1,1,692.5
+original,gemm!,"r@5 r@5 rw@1",5,0.56,1,2,2,442.5
+original,gemm!,"r@5 r@1 rw@2",2,0.68,2,2,2,672.7
+original,syrk!,"r@1 rw@3",3,0.72,3,1,1,638.3
+original,gemm!,"r@1 r@1 rw@4",4,0.44,4,2,2,633.0
+original,potrf_checked!,"rw@4",4,1.0,4,0,0,429.5
+original,trsm!,"r@4 rw@4",4,1.0,4,0,0,647.2
+original,trsm!,"r@4 rw@5",5,0.48,5,1,1,634.5
+original,trsm!,"r@4 rw@2",2,0.48,2,1,1,666.5
+original,syrk!,"r@4 rw@3",3,0.49,3,1,1,694.5
+original,gemm!,"r@4 r@1 rw@3",3,0.64,3,2,2,697.2
+original,gemm!,"r@4 r@2 rw@4",4,0.98,4,1,1,695.2
+original,gemm!,"r@1 r@2 rw@5",5,0.86,5,2,2,696.2
+original,syrk!,"r@2 rw@5",5,0.66,5,1,1,685.1
+original,gemm!,"r@2 r@2 rw@1",2,0.67,1,2,2,664.9
+original,potrf_checked!,"rw@3",3,0.99,3,0,0,681.3
+original,trsm!,"r@3 rw@3",3,1.0,3,0,0,685.0
+original,trsm!,"r@3 rw@4",3,0.4,4,2,1,606.5
+original,syrk!,"r@3 rw@5",5,0.49,5,1,1,639.5
+original,gemm!,"r@3 r@5 rw@5",5,0.96,5,1,1,635.9
+original,syrk!,"r@5 rw@4",4,0.58,4,1,1,648.9
+original,gemm!,"r@5 r@1 rw@4",4,0.62,4,2,2,667.0
+original,gemm!,"r@3 r@4 rw@3",3,0.97,3,1,1,639.1
+original,trsm!,"r@4 rw@3",3,0.36,3,1,1,708.7
+original,gemm!,"r@1 r@2 rw@3",3,0.71,3,2,2,667.1
+original,gemm!,"r@1 r@1 rw@5",5,0.54,5,2,2,660.6
+original,trsm!,"r@5 rw@2",2,0.61,2,1,1,650.2
+original,trsm!,"r@5 rw@5",5,1.0,5,0,0,717.9
+original,gemm!,"r@3 r@5 rw@3",3,0.98,3,1,1,805.1
+original,gemm!,"r@5 r@4 rw@5",5,0.99,5,1,1,647.3
+original,gemm!,"r@4 r@4 rw@2",4,0.63,2,2,2,467.9
+original,gemm!,"r@5 r@4 rw@2",2,0.58,2,2,2,657.0
+original,gemm!,"r@4 r@5 rw@3",3,0.67,3,2,2,621.8
+original,trsm!,"r@5 rw@1",1,0.45,1,1,1,610.9
+original,gemm!,"r@1 r@5 rw@5",5,0.98,5,1,1,632.1
+original,gemm!,"r@1 r@3 rw@5",5,0.62,5,2,2,624.3
+original,gemm!,"r@5 r@3 rw@4",4,0.64,4,2,2,633.1
+original,gemm!,"r@2 r@2 rw@4",4,0.36,4,2,2,684.7
+original,gemm!,"r@2 r@3 rw@5",5,0.69,5,2,2,646.6
+original,gemm!,"r@2 r@3 rw@1",1,0.7,1,2,2,617.6
+original,gemm!,"r@5 r@5 rw@4",5,0.57,4,2,2,652.7
+original,gemm!,"r@5 r@4 rw@3",3,0.73,3,2,2,703.7
+original,gemm!,"r@3 r@4 rw@1",1,0.73,1,2,2,663.5
+original,gemm!,"r@5 r@3 rw@2",2,0.6,2,2,2,639.8
+original,gemm!,"r@5 r@2 rw@5",5,0.99,5,1,1,678.4
+original,gemm!,"r@5 r@5 rw@3",5,0.58,3,2,2,684.2
+original,trsm!,"r@1 rw@1",1,1.0,1,0,0,677.6
+original,gemm!,"r@2 r@1 rw@5",5,0.78,5,2,2,718.6
+original,gemm!,"r@2 r@3 rw@2",2,0.97,2,1,1,692.8
+original,gemm!,"r@2 r@3 rw@3",3,0.9,3,1,1,707.0
+original,gemm!,"r@2 r@4 rw@5",5,0.67,5,2,2,430.1
+original,gemm!,"r@1 r@3 rw@4",4,0.68,4,2,2,697.6
+original,gemm!,"r@1 r@4 rw@5",5,0.7,5,2,2,632.9
+original,gemm!,"r@3 r@3 rw@5",3,0.37,5,2,2,658.7
+original,gemm!,"r@3 r@4 rw@5",5,0.7,5,2,2,401.4
+original,syrk!,"r@3 rw@1",1,0.75,1,1,1,664.2
+original,syrk!,"r@1 rw@1",1,1.0,1,0,0,655.3
+original,gemm!,"r@1 r@1 rw@1",1,1.0,1,0,0,649.1
+original,gemm!,"r@1 r@2 rw@2",2,0.9,2,1,1,649.7
+original,gemm!,"r@1 r@2 rw@4",4,0.62,4,2,2,673.3
+original,syrk!,"r@2 rw@4",4,0.61,4,1,1,632.1
+original,gemm!,"r@2 r@2 rw@5",2,0.55,5,2,2,680.6
+original,gemm!,"r@1 r@1 rw@3",3,0.42,3,2,2,684.6
+original,syrk!,"r@1 rw@4",4,0.77,4,1,1,668.1
+original,syrk!,"r@2 rw@3",3,0.5,3,1,1,652.9
+desempate,matmatmul!,"rw@2 r@2 r@2",2,1.0,2,0,0,1521.7
+desempate,matmatmul!,"rw@2 r@4 r@3",2,0.97,2,2,2,657.7
+desempate,matmatmul!,"rw@5 r@3 r@4",5,1.0,5,2,2,450.2
+desempate,matmatmul!,"rw@5 r@5 r@5",5,1.0,5,0,0,695.7
+desempate,matmatmul!,"rw@3 r@3 r@2",3,1.0,3,1,1,688.5
+desempate,matmatmul!,"rw@3 r@5 r@3",3,0.99,3,1,1,658.8
+desempate,matmatmul!,"rw@4 r@2 r@4",4,1.0,4,1,1,647.9
+desempate,matmatmul!,"rw@4 r@4 r@5",4,1.0,4,1,1,665.8
+desempate,ishermitian,"r@?",1,0.79,1,0,0,1082.4
+desempate,ishermitian,"r@5",5,1.0,5,0,0,654.7
+desempate,ishermitian,"r@2",2,1.0,2,0,0,638.6
+desempate,is_cross_hermitian,"r@3 r@4",3,0.85,3,1,1,617.9
+desempate,is_cross_hermitian,"r@2 r@2",2,0.99,2,0,0,627.9
+desempate,is_cross_hermitian,"r@4 r@3",4,0.65,3,1,1,688.6
+desempate,is_cross_hermitian,"r@5 r@5",5,1.0,5,0,0,614.6
+desempate,potrf_checked!,"rw@2",2,1.0,2,0,0,665.9
+desempate,trsm!,"r@2 rw@4",4,0.94,4,1,1,624.7
+desempate,trsm!,"r@2 rw@2",2,1.0,2,0,0,586.9
+desempate,syrk!,"r@4 rw@5",5,0.91,5,1,1,588.3
+desempate,gemm!,"r@4 r@2 rw@3",3,0.95,3,2,2,622.3
+desempate,gemm!,"r@4 r@4 rw@5",5,0.86,5,2,2,638.7
+desempate,syrk!,"r@2 rw@2",2,1.0,2,0,0,636.7
+desempate,gemm!,"r@2 r@4 rw@4",4,0.99,4,1,1,650.1
+desempate,gemm!,"r@2 r@2 rw@2",2,1.0,2,0,0,633.3
+desempate,potrf_checked!,"rw@5",5,1.0,5,0,0,402.8
+desempate,trsm!,"r@5 rw@3",3,0.8,3,1,1,400.9
+desempate,trsm!,"r@5 rw@5",5,1.0,5,0,0,770.5
+desempate,syrk!,"r@3 rw@2",2,0.94,2,1,1,401.0
+desempate,gemm!,"r@3 r@5 rw@4",4,0.96,4,2,2,666.8
+desempate,gemm!,"r@3 r@3 rw@2",2,0.75,2,2,2,640.9
+desempate,syrk!,"r@5 rw@5",5,1.0,5,0,0,746.1
+desempate,gemm!,"r@5 r@3 rw@3",3,0.98,3,1,1,933.5
+desempate,gemm!,"r@5 r@5 rw@5",5,1.0,5,0,0,597.0

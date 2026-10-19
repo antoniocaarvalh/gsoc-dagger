@@ -1,0 +1,47 @@
+diff --git a/src/queue.jl b/src/queue.jl
+index 2c8fd1f5..7e54cc43 100644
+--- a/src/queue.jl
++++ b/src/queue.jl
+@@ -159,16 +159,40 @@ function enqueue!(queue::WaitAllQueue, pairs::Vector{DTaskPair})
+     end
+     enqueue!(queue.upper_queue, pairs)
+ end
++# Every task `f` launched has finished once this returns, even when it throws:
++# the first task error is rethrown only after the rest have finished, and an
++# error from `f` itself only after the tasks it did launch have. Callers rely
++# on that to release what those tasks use (Datadeps frees its slot arenas).
+ function wait_all(f; check_errors::Bool=false)
+     queue = WaitAllQueue(get_options(:task_queue, DefaultTaskQueue()), DTask[])
+-    result = with_options(f; task_queue=queue)
++    result = try
++        with_options(f; task_queue=queue)
++    catch
++        _wait_launched(queue.tasks)
++        rethrow()
++    end
++    err = nothing
+     for task in queue.tasks
+         if check_errors
+-            fetch(task; move_value=false, unwrap=false)
++            try
++                fetch(task; move_value=false, unwrap=false)
++            catch e
++                err === nothing && (err = e)
++            end
+         else
+             wait(task)
+         end
+     end
+     cleanup_tasks_accel!(current_acceleration(), queue.tasks)
++    err === nothing || throw(err)
+     return result
+ end
++function _wait_launched(tasks::Vector{DTask})
++    for task in tasks
++        istaskstarted(task) || continue
++        try
++            wait(task)
++        catch
++        end
++    end
++end
