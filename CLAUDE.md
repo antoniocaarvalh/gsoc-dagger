@@ -143,6 +143,7 @@ julia setup.jl
 
 - `IDEIAS.md`: histórico, decisões, números e pesquisa.
 - `PLANO_PRS.md`: os PRs em detalhe.
+- `ESTUDO_RMA.md`: plano de estudo de MPI RMA (referências, aulas e o que importa para o Dagger).
 - `prs/`: patches de cada PR (`antigos_com_B/` é a versão anterior, com a mudança no `wait_all`).
 - `resultados/`: CSVs das medições.
 - `contexto/`: o `CLAUDE.md` original do repositório do Dagger.

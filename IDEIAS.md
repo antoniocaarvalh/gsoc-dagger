@@ -478,3 +478,33 @@ O alvo é sair de ~1 ms por task (3 viagens) para perto dos ~55 us locais.
 **Candidato a PR pequeno (antes da ideia grande):** trocar o `while isopen(return_queue)` do runner por uma
 checagem local. Seria ~124 us a menos por task remota, ~13%. Antes, conferir quem fecha o canal e como o
 runner percebe o fim (`istate.done[]`, erro no `put!` com o canal fechado).
+
+## 5. RMA one-sided no Datadeps (com o Felipe) — estudo, desde 21/10/2026
+
+O plano de estudo e as aulas estão em `ESTUDO_RMA.md`. Aqui ficam as fontes e o que já foi conferido.
+
+**Conferido no código (21/10/2026):**
+- O `ext/MPIExt.jl` só usa two-sided (`MPI.Isend`/`MPI.isend`); não há RMA ainda.
+- O MPI.jl não tem wrapper de alto nível para `Win_lock_all`/`Win_unlock_all`, `Win_flush_all`/
+  `Win_flush_local`, `Rget`/`Rput`, `Win_allocate` nem PSCW: só a camada crua (`MPI.API.*`). Candidato a PR
+  pequeno no MPI.jl.
+
+**Fontes principais:**
+- Hoefler et al., "Remote Memory Access Programming in MPI-3", ACM TOPC 2015
+  (<https://www.unixer.de/publications/index.php?pub=201>).
+- Curso "Intermediate MPI" da ENCCS, episódios de one-sided (<https://enccs.github.io/intermediate-mpi/>).
+- Eijkhout, *The Art of HPC* vol. 2, "MPI topic: One-sided communication"
+  (<https://theartofhpc.com/pcse/mpi-onesided.html>).
+- Padrão MPI 4.1, capítulo 13 (<https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node306.htm>).
+
+**Outros runtimes e implementações (para sair da caixinha):**
+- Casper (Si et al., IPDPS 2015): progresso assíncrono para RMA com processos "fantasmas" que fazem o MPI
+  andar pelo dono (<https://www.mcs.anl.gov/project/casper/contributor-docs/>).
+- foMPI (Gerstenberger, Besta, Hoefler, SC13): protocolos sem buffer para implementar o RMA do MPI-3 em
+  escala (<https://arxiv.org/abs/2001.07747>).
+- DART-MPI (Zhou et al., PGAS 2014): runtime PGAS inteiro em cima do RMA do MPI-3; operações bloqueantes
+  empatam com o MPI e as não bloqueantes custam ~100 ns a mais por operação
+  (<https://arxiv.org/abs/1507.01773>).
+- OSHMPI (Hammond, Ghosh, Chapman, OpenSHMEM 2014): OpenSHMEM implementado com RMA do MPI-3, usando o modelo
+  de memória unified e janelas de memória compartilhada dentro do nó; é a ponte para o NVSHMEM
+  (<https://dx.doi.org/10.1007/978-3-319-05215-1_4>, <https://github.com/jeffhammond/oshmpi>).
