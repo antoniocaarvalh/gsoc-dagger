@@ -20,6 +20,14 @@ exercício no WSL em Julia/MPI.jl e depois revisamos juntos o que deu e o que su
 
 ## Referências
 
+**Livro principal (recomendação do Felipe, 23/10/2026):** W. Gropp, T. Hoefler, R. Thakur, E. Lusk, *Using
+Advanced MPI: Modern Features of the Message-Passing Interface*, MIT Press, 2014, no IEEE Xplore:
+<https://ieeexplore.ieee.org/servlet/opac?bknumber=6981848>. A USP tem IEEE Xplore, mas não a coleção de
+e-books da MIT Press; os capítulos em PDF ficam só na minha máquina (não vão para o repositório). Sumário
+conferido em 23/10/2026: cap. 3 "Introduction to Remote Memory Operations", cap. 4 "Advanced Remote Memory
+Access" e cap. 5 "Using Shared Memory with MPI" são os que interessam. O livro não fala de progresso
+assíncrono; para isso ficam o Casper e o foMPI.
+
 **Base das aulas (gratuitas):**
 
 1. Curso "Intermediate MPI" da ENCCS: <https://enccs.github.io/intermediate-mpi/> (repositório:
@@ -42,8 +50,7 @@ exercício no WSL em Julia/MPI.jl e depois revisamos juntos o que deu e o que su
    <https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node306.htm>.
 6. `test/test_onesided.jl` do MPI.jl:
    <https://github.com/JuliaParallel/MPI.jl/blob/master/test/test_onesided.jl>.
-7. W. Gropp, T. Hoefler, R. Thakur, E. Lusk, *Using Advanced MPI*, MIT Press, 2014 (pago):
-   <https://wgropp.cs.illinois.edu/usingmpiweb/>.
+7. Site dos autores do *Using Advanced MPI* (o livro principal, acima): <https://wgropp.cs.illinois.edu/usingmpiweb/>.
 
 **Para ligar com o Dagger e o GSoC:**
 
@@ -63,16 +70,18 @@ e o MOOC gratuito de one-sided da HLRS (<https://www.hlrs.de/training/2021/MOOC2
 
 ## Aulas
 
+"UAM" é o *Using Advanced MPI*; os números são as seções do livro.
+
 | Aula | Tema | Leitura | Exercício (em Julia/MPI.jl) |
 |---|---|---|---|
-| 1 | O que é one-sided; origem e alvo; comunicação separada da sincronização | ENCCS "concepts"; Hoefler 2015, introdução | `rma-vs-nonblocking` |
-| 2 | Janelas: create, allocate, shared, dinâmica + attach + `Get_address` | ENCCS "Window creation"; Eijkhout (janelas); padrão 13.2 | `rma-win-allocate` + versão com janela dinâmica |
-| 3 | Operações: Put, Get, Accumulate, atômicos, `Rget`/`Rput` | ENCCS "RMA operations"; padrão 13.3 | `rma-put`, `rma-accumulate`, `Rget` via `MPI.API` |
-| 4 | Sincronização ativa: fence e PSCW (para entender; não vamos usar) | ENCCS "Active target"; slides do SC | `rma-fence`, `rma-pscw` |
-| 5 | Sincronização passiva: lock, lock_all, flush | ENCCS "Passive target"; Hoefler 2015; Eijkhout | `rma-lock-unlock`, π com lock + versão lock_all/`Rget` |
-| 6 | Modelo de memória: unified/separate, `Win_sync`, acessos conflitantes | Hoefler 2015 (modelo de memória); padrão 13.4 e 13.7 | padrão "escreve → sync → avisa → lê" |
-| 7 | Progresso e desempenho: por que o `Get` trava | Casper; foMPI | dono ocupado contra dono parado |
-| 8 | RMA dentro de runtimes | DART-MPI; OSHMPI | desenho do Dagger → RMA (slot/arena → janela, aliasing → endereço, dependência → quando ler) |
+| 1 | O que é one-sided; origem e alvo; comunicação separada da sincronização | UAM 3.1 e 3.2; ENCCS "concepts"; Hoefler 2015, introdução | `rma-vs-nonblocking` |
+| 2 | Janelas: create, allocate, shared, dinâmica + attach + `Get_address` | UAM 3.3 e 4.3; a janela dinâmica aparece em 4.8.4; ENCCS "Window creation"; padrão 13.2 | `rma-win-allocate` + versão com janela dinâmica |
+| 3 | Operações: Put, Get, Accumulate, atômicos, `Rget`/`Rput` | UAM 3.4, 4.4 (`Fetch_and_op`) e 4.6 (Global Arrays; o `Rget` está em 4.6.4); ENCCS "RMA operations"; padrão 13.3 | `rma-put`, `rma-accumulate`, `Rget` via `MPI.API` |
+| 4 | Sincronização ativa: fence e PSCW (para entender; não vamos usar) | UAM 3.5, 3.6 e 4.11 (épocas de exposição e de acesso); ENCCS "Active target" | `rma-fence`, `rma-pscw` |
+| 5 | Sincronização passiva: lock, lock_all, flush | UAM 4.1, 4.2 e 4.8.1 a 4.8.3 (lista distribuída com `lock_all` + `flush`); ENCCS "Passive target"; Hoefler 2015 | `rma-lock-unlock`, π com lock + versão lock_all/`Rget` |
+| 6 | Modelo de memória: unified/separate, `Win_sync`, acessos conflitantes | UAM 3.7, 4.7 (`Win_sync`), 4.9 e 4.10 (modelos de memória); Hoefler 2015; padrão 13.4 e 13.7 | padrão "escreve → sync → avisa → lê" |
+| 7 | Progresso e desempenho: por que o `Get` trava | UAM 3.8 (o livro não trata de progresso); Casper; foMPI | dono ocupado contra dono parado |
+| 8 | RMA dentro de runtimes | UAM 4.8 inteira (estrutura distribuída com janela dinâmica: a mais parecida com o Dagger) e cap. 5 (opcional); DART-MPI; OSHMPI | desenho do Dagger → RMA (slot/arena → janela, aliasing → endereço, dependência → quando ler) |
 
 Depois da aula 8: o protótipo, `Rget` contra `Isend`/`Irecv` de 8 B a 64 MB, com o dono parado e ocupado.
 

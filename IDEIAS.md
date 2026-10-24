@@ -490,6 +490,9 @@ O plano de estudo e as aulas estão em `ESTUDO_RMA.md`. Aqui ficam as fontes e o
   pequeno no MPI.jl.
 
 **Fontes principais:**
+- Livro recomendado pelo Felipe (23/10/2026): Gropp, Hoefler, Thakur, Lusk, *Using Advanced MPI: Modern Features
+  of the Message-Passing Interface*, MIT Press 2014 (<https://ieeexplore.ieee.org/servlet/opac?bknumber=6981848>);
+  o capítulo 3 é a introdução ao RMA, e é a leitura principal das aulas do `ESTUDO_RMA.md`.
 - Hoefler et al., "Remote Memory Access Programming in MPI-3", ACM TOPC 2015
   (<https://www.unixer.de/publications/index.php?pub=201>).
 - Curso "Intermediate MPI" da ENCCS, episódios de one-sided (<https://enccs.github.io/intermediate-mpi/>).
