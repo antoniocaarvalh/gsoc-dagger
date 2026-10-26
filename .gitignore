@@ -13,3 +13,8 @@ Thumbs.db
 desktop.ini
 .vscode/
 *.swp
+
+# graphify: cache e caminhos desta máquina (o grafo em si vai para o git)
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
