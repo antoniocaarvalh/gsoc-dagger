@@ -32,6 +32,10 @@ detalhe). O contexto original do projeto está em `contexto/CLAUDE_do_Dagger.md`
   relevantes a rodar a suíte inteira sem necessidade.
 - **Pesquisa:** sempre procure artigos e outros runtimes (Legion/Realm, StarPU, PaRSEC, HPX, PGAS/SHMEM,
   MPI RMA) para melhorar as ideias e sair da caixinha; cite as fontes e registre no `IDEIAS.md`.
+- **Arquitetura da engine:** antes de discutir ou decidir a arquitetura da Inference Engine, releia o
+  `PESQUISA_INFERENCIA.md` (o mapa de decisões na seção 16, as ideias na seção 0 e as lacunas na seção 17),
+  compare as opções citando os artigos e proponha ideias novas. Artigos novos sobre a engine e o que for
+  decidido entram nesse arquivo.
 - **Chave do Jev:** fica na variável de ambiente `TYPESAFE_API_KEY`. Nunca leia, imprima ou grave a chave em
   arquivo nenhum.
 
@@ -80,7 +84,8 @@ do Julian):
 0. **Inference Engine com o Dagger (decidido com o Julian em dez/2026, a frente principal).** Engine de
    inferência de LLM sobre o Dagger, ~50 tokens/s e portável (NVIDIA, AMD, Intel e outros). Até o início de
    janeiro: estudar como funcionam vLLM, SGLang, llama.cpp e afins. O GSoC vira a proposta "teórica" e a
-   engine, o trabalho prático. Detalhes e plano em `INFERENCIA.md`.
+   engine, o trabalho prático. Detalhes e plano em `INFERENCIA.md`; artigos, ideias e o mapa de decisões de
+   arquitetura em `PESQUISA_INFERENCIA.md`.
 1. **RMA / NVSHMEM com o Felipe.** Transferências one-sided no Datadeps:
    - o desenho: janelas dinâmicas criadas na inicialização, uma época de acesso por região, `MPI_Rget`;
    - por que agora dá: as dependências do Datadeps dizem quando é seguro ler, os spans do aliasing dizem o
@@ -150,6 +155,8 @@ julia setup.jl
 - `IDEIAS.md`: histórico, decisões, números e pesquisa.
 - `PLANO_PRS.md`: os PRs em detalhe.
 - `INFERENCIA.md`: a Inference Engine com o Dagger (objetivo, metas, plano de estudo).
+- `PESQUISA_INFERENCIA.md`: os artigos recentes que casam com a engine, as ideias novas, o mapa de decisões de
+  arquitetura e as lacunas.
 - `ESTUDO_RMA.md`: plano de estudo de MPI RMA (referências, aulas e o que importa para o Dagger).
 - `prs/`: patches de cada PR (`antigos_com_B/` é a versão anterior, com a mudança no `wait_all`).
 - `resultados/`: CSVs das medições.

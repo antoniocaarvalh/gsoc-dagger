@@ -81,3 +81,8 @@ o modelo não couber num acelerador só.
   (Recursive Language Models). Perguntar ao Julian o que é o "Bekko".
 - **Estudo em andamento:** o livro *Inference Engineering* (Philip Kiely, 2026). Os capítulos já foram
   explicados; o Antonio ainda vai terminar a leitura.
+- **Pesquisa de artigos (13/12/2026):** estão em `PESQUISA_INFERENCIA.md`:
+  - ~100 trabalhos recentes e as ideias mais promissoras;
+  - como os outros juntam portabilidade e velocidade, e o que o HPC traz;
+  - um **mapa de decisões de arquitetura** (seção 16), para usar quando formos montar a engine;
+  - as lacunas onde pode sair artigo.

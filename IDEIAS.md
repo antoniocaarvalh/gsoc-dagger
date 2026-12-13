@@ -511,3 +511,42 @@ O plano de estudo e as aulas estão em `ESTUDO_RMA.md`. Aqui ficam as fontes e o
 - OSHMPI (Hammond, Ghosh, Chapman, OpenSHMEM 2014): OpenSHMEM implementado com RMA do MPI-3, usando o modelo
   de memória unified e janelas de memória compartilhada dentro do nó; é a ponte para o NVSHMEM
   (<https://dx.doi.org/10.1007/978-3-319-05215-1_4>, <https://github.com/jeffhammond/oshmpi>).
+
+## 6. Pesquisa de artigos para a Inference Engine (13/12/2026)
+
+O levantamento completo, com ~70 trabalhos de 2024 a dez/2026 (OSDI, SOSP, NSDI, ASPLOS, MLSys, FAST, SC,
+ICLR, NeurIPS…) e as ideias que podem virar algo novo, está em `PESQUISA_INFERENCIA.md`. Ali também estão o
+mapa de decisões de arquitetura (seção 16) e uma tabela do que o HPC traz para a inferência (seção 15). Aqui
+ficam só as ligações com as seções acima.
+
+**Com a seção 4 (Datadeps estático):**
+- Os megakernels são a versão extrema do "gravar e repetir". O MPK (OSDI'26) compila o modelo num grafo de
+  tasks por SM e roda esse grafo com um runtime dentro do kernel, um "Dagger dentro da GPU". O megakernel da
+  Hazy Research para o Llama-1B usa ~78% da banda da H100 em batch 1.
+- Todos são só NVIDIA; um executor persistente portável (KA), gerado da região gravada, seria novo.
+- O PyGraph mostra que um terço dos CUDA Graphs piora o desempenho: gravar e repetir precisa de critério de
+  custo-benefício.
+- O AutoMegaKernel valida o cronograma estaticamente (sem deadlock nem condição de corrida), o que casa com as
+  dependências que o Datadeps já conhece.
+- A métrica METG do Task Bench (custo por task abaixo de ~100 µs) serve para medir o Dagger no decode.
+- O SHIP da Groq (MLSys'26) pré-agenda a execução inteira: é argumento a favor dos AOT schedulers do Julian.
+- ★ **O Apophenia (ASPLOS'25) é o trabalho mais próximo desta seção.**
+  - Ele acha sozinho os trechos que se repetem no fluxo de tasks do Legion e reaproveita a análise de
+    dependências gravada, sem o programador marcar nada.
+  - No Legion, o tracing derruba o custo por task de ~1 ms para ~100 µs; o nosso custo por task remota também
+    é ~1 ms.
+  - É o caminho para um Datadeps estático **automático** (ideia 0.11 do `PESQUISA_INFERENCIA.md`).
+    <https://arxiv.org/abs/2406.18111>
+- O Kitsune (TACO'25) e o SubGPU pipelining (NVIDIA, 2026) organizam o trabalho fino dentro da própria GPU.
+  Isso reforça que as tasks do Dagger no decode devem ser grossas (estágios), e não uma por kernel (ideia
+  0.12).
+
+**Com a seção 5 (RMA):**
+- O KVDirect e o conector NIXL do vLLM transferem o KV puxando (pull/READ), o mesmo papel do `MPI_Rget`.
+- O fabric-lib (Perplexity, MLSys'26) fecha transferências com um contador de conclusão que não depende da
+  ordem, uma ideia para fechar a época sem barreira.
+- O NCCL 2.28 ganhou API de dispositivo, memória simétrica e GIN (RDMA iniciado pela GPU), copiando o
+  NVSHMEM ("Demystifying NVSHMEM", 2026), e o DeepEP trocou o NVSHMEM pelo GIN.
+- A UMD (SC'25, arXiv 2511.09557) mediu que o MPI vence o NCCL entre nós para mensagens de 256 KB a 1 MB, e
+  que um all-reduce NVSHMEM iniciado pela GPU chega a 1,9× do NCCL no decode. É o trabalho mais próximo do
+  GSoC.
