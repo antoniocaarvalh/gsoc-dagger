@@ -13,6 +13,8 @@ detalhe). O contexto original do projeto está em `contexto/CLAUDE_do_Dagger.md`
 - **Responda sempre em português.** Seja direto e honesto: prefiro ouvir "isso não vai funcionar" ou "precisa
   medir" a ser validado. Explique "meio técnico, meio leigo", com diagramas quando o assunto for complexo.
   Julia e HPC são áreas novas para mim; quando eu pedir, explique o que estamos fazendo para eu ir estudando.
+- **Aulas só quando eu pedir.** Se eu pedir uma aula sobre algo que já foi explicado, avise que ela já foi
+  dada e eu decido se quero mais. Quando eu mandar print de conversa, analise sem virar aula.
 - **Mensagens para os mentores** (Julian e Felipe, pelo Slack) vão em inglês, sempre com a versão em português
   EXATAMENTE igual logo abaixo:
   - tom informal, de brainstorm e troca de ideias, sem soar como IA;
@@ -75,7 +77,11 @@ do Julian):
 
 ## Frentes de trabalho
 
-1. **RMA / NVSHMEM com o Felipe (a mais importante).** Transferências one-sided no Datadeps:
+0. **Inference Engine com o Dagger (decidido com o Julian em dez/2026, a frente principal).** Engine de
+   inferência de LLM sobre o Dagger, ~50 tokens/s e portável (NVIDIA, AMD, Intel e outros). Até o início de
+   janeiro: estudar como funcionam vLLM, SGLang, llama.cpp e afins. O GSoC vira a proposta "teórica" e a
+   engine, o trabalho prático. Detalhes e plano em `INFERENCIA.md`.
+1. **RMA / NVSHMEM com o Felipe.** Transferências one-sided no Datadeps:
    - o desenho: janelas dinâmicas criadas na inicialização, uma época de acesso por região, `MPI_Rget`;
    - por que agora dá: as dependências do Datadeps dizem quando é seguro ler, os spans do aliasing dizem o
      que ler, e a alocação AOT/arena faz o endereço ser conhecido antes;
@@ -143,6 +149,7 @@ julia setup.jl
 
 - `IDEIAS.md`: histórico, decisões, números e pesquisa.
 - `PLANO_PRS.md`: os PRs em detalhe.
+- `INFERENCIA.md`: a Inference Engine com o Dagger (objetivo, metas, plano de estudo).
 - `ESTUDO_RMA.md`: plano de estudo de MPI RMA (referências, aulas e o que importa para o Dagger).
 - `prs/`: patches de cada PR (`antigos_com_B/` é a versão anterior, com a mudança no `wait_all`).
 - `resultados/`: CSVs das medições.
