@@ -3,7 +3,8 @@
 Levantamento de 13/12/2026, para usar na hora de desenhar a engine (`INFERENCIA.md`) e a proposta do GSoC.
 No mesmo dia ele foi ampliado com três seções: como juntar portabilidade e velocidade (seção 14), o que HPC e
 programação paralela trazem (seção 15) e um **mapa de decisões de arquitetura** (seção 16), que é por onde
-começar quando formos montar a engine.
+começar quando formos montar a engine. Os desenhos das arquiteturas candidatas estão em `desenhos/`, descritos
+na seção 16.12.
 Conferências olhadas: OSDI, SOSP, NSDI, ASPLOS, EuroSys, FAST, MLSys, ISCA, MICRO, SC (e o workshop WACCPD),
 ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos até dezembro de 2026.
 
@@ -31,7 +32,8 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
 - **Para nós:** o Datadeps "estático" grava a região do token (`IDEIAS.md` seção 4); o passo seguinte seria
   baixar esse grafo gravado para um executor persistente escrito em KernelAbstractions.
 - **Risco:** o KA não garante progresso entre workgroups nem tem sincronização global, e os megakernels
-  dependem disso; teria que medir em CUDA, ROCm, oneAPI e Metal. Um degrau intermediário é gravar e repetir
+  dependem disso. Na Apple e na ARM, nem a hipótese básica vale (Sorensen et al., OOPSLA'16 e '21; ver 16.12).
+  Teria que medir em CUDA, ROCm, oneAPI e Metal. Um degrau intermediário é gravar e repetir
   com CUDA Graphs e HIP Graphs onde existirem, com o cuidado do PyGraph: um terço dos CUDA Graphs piora o
   desempenho quando usados sem critério.
 
@@ -163,7 +165,8 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
   - **Cada kernel não pode ser uma task do Dagger.** As tasks do Dagger devem ser estágios (grupos de camadas
     por dispositivo), requisições e chamadas de programa; dentro de cada task, os kernels rodam direto, ou
     gravados e fundidos.
-  - Isso decide o MVP: um token vira poucas tasks grandes, e não 150 tasks pequenas.
+  - Isso decide o MVP: um token vira poucas tasks grandes, e não ~200 tasks pequenas (uma por kernel).
+  - O Diffuse (ASPLOS'25) já faz essa fusão de tasks e de kernels automaticamente no Legion (ver 16.12).
 
 ### 0.13 Avaliar com a métrica de portabilidade de desempenho do HPC
 
@@ -840,6 +843,72 @@ partida a frio.
 - **Métricas:** TTFT, TPOT/ITL, tok/s, % da banda (roofline) por dispositivo, a métrica de Pennycook entre
   fabricantes e a METG do runtime.
 - **Comparar com:** llama.cpp, vLLM, MLX e TileInfer.jl.
+
+### 16.12 Arquiteturas candidatas (desenhadas em 13/12/2026)
+
+Os desenhos estão em `desenhos/` (PNG). Nada foi decidido ainda.
+
+| Desenho | O que mostra |
+|---|---|
+| 1 | as camadas |
+| 2 | as três execuções |
+| 3 | a divisão entre dispositivos |
+| 4 | como decidir e o cronograma |
+
+- **As camadas comuns:**
+  - entrada (HF Hub);
+  - modelo: ① dispatch no `model_type`, blocos compartilhados, grafo do token;
+  - serviço (tokenizer, escalonador de requisições, sampler);
+  - executor;
+  - Dagger (③ escopos), com memória/KV e comunicação;
+  - kernels (② registro + seletor + autotune);
+  - hardware.
+- **Os três executores:**
+  - **A, tasks grossas (MVP):** uma task do Dagger por estágio (um grupo de camadas num dispositivo); os
+    kernels são chamados direto dentro dela.
+  - **B, região gravada e repetida:** o plano do token é gravado e repetido (Datadeps estático + arena + AOT
+    do Julian), de preferência percebendo a repetição sozinho, como o Apophenia.
+    - Cuidado: o KV cresce a cada token. O tamanho tem de ir como parâmetro num buffer do dispositivo, e não
+      congelado no plano, como o vLLM faz nos CUDA Graphs.
+  - **C, executor persistente:** um megakernel portável gerado do grafo do token.
+    - Risco principal: a garantia de progresso entre blocos. Ela existe em NVIDIA e AMD (lançamento
+      cooperativo) e falta na Apple e na ARM.
+- **★ Não são rivais, são degraus:**
+  - a A define onde cortar as tasks;
+  - a B tira o custo do runtime entre as tasks;
+  - a C tira o custo de lançamento dentro delas;
+  - o mesmo grafo do token (IR) alimenta as três, então começar pela A não joga nada fora.
+- **Conta rápida:**
+  - 50 tok/s = 20 ms por token;
+  - o Llama 3.2 1B em FP16 lê ~2,5 GB por token, ~2,5 ms numa GPU de 1 TB/s;
+  - uma task custa ~55 µs no processo principal e ~1 ms num worker;
+  - conclusão: com poucas tasks por token, a A já cabe no orçamento numa GPU. A B e a C servem para ir além
+    e para o artigo.
+- **O que decide entre elas:**
+  - a % da banda que o kernel do decode usa (roofline);
+  - a fração do tempo do token gasta em runtime;
+  - o que domina esse runtime: o custo das tasks ou os lançamentos de kernel.
+  - Os limiares do desenho 4 (~70% da banda, ~10% de runtime) são sugestões para discutir.
+- **★ Granularidade automática:** o Dagger junta operações numa task até o trabalho ficar bem maior que o
+  custo da task (critério da METG).
+- **Divisão entre dispositivos** (desenho 3, números do 1B em FP16, batch 1):
+  - PP manda 4 KB por token em cada corte;
+  - TP faz 32 all-reduces de 4 KB por token;
+  - separar prefill e decode move 32 KB de KV por token (64 MB para um prompt de 2k tokens);
+  - entre fabricantes diferentes o NCCL não serve, então o MPI é a base portável.
+- **Referências novas:**
+  - **Diffuse** (Yadav, Sundram, Lee, Garland, Bauer, Aiken, Kjolstad; ASPLOS'25; arXiv 2406.18109).
+    - Fusão dinâmica de tasks e de kernels (JIT em MLIR) no Legion, com cuPyNumeric e Legate Sparse.
+    - 1,86× em média (0,93 a 10,7×) em até 128 GPUs.
+    - É a granularidade automática já feita num runtime de tasks. <https://arxiv.org/abs/2406.18109>
+  - **Sorensen, Donaldson, Batty, Gopalakrishnan, Rakamarić** (OOPSLA'16).
+    - Barreira entre workgroups portável: um protocolo descobre quantos blocos rodam ao mesmo tempo e limita
+      o lançamento a esse número.
+    - Testada em 8 GPUs de 4 fabricantes.
+    - O trabalho de Sorensen et al. de 2021 (OOPSLA'21; arXiv 2109.06132) relata que as GPUs Apple e ARM não
+      seguem esse modelo de progresso.
+    - Vi só os resumos. <https://www.doc.ic.ac.uk/~afd/papers/2016/OOPSLA.pdf>,
+      <https://arxiv.org/abs/2109.06132>
 
 ## 17. Lacunas: onde pode sair artigo
 

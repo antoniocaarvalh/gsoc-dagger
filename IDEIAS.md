@@ -540,6 +540,10 @@ ficam só as ligações com as seções acima.
 - O Kitsune (TACO'25) e o SubGPU pipelining (NVIDIA, 2026) organizam o trabalho fino dentro da própria GPU.
   Isso reforça que as tasks do Dagger no decode devem ser grossas (estágios), e não uma por kernel (ideia
   0.12).
+- O Diffuse (ASPLOS'25, do grupo do Legion) funde tasks e kernels automaticamente e acelera 1,86× em média.
+  É o caminho para o Dagger escolher sozinho o tamanho das tasks.
+- As três arquiteturas candidatas da engine (tasks grossas, região gravada e repetida, executor persistente)
+  estão desenhadas em `desenhos/` e descritas no `PESQUISA_INFERENCIA.md` (seção 16.12).
 
 **Com a seção 5 (RMA):**
 - O KVDirect e o conector NIXL do vLLM transferem o KV puxando (pull/READ), o mesmo papel do `MPI_Rget`.
@@ -550,3 +554,27 @@ ficam só as ligações com as seções acima.
 - A UMD (SC'25, arXiv 2511.09557) mediu que o MPI vence o NCCL entre nós para mensagens de 256 KB a 1 MB, e
   que um all-reduce NVSHMEM iniciado pela GPU chega a 1,9× do NCCL no decode. É o trabalho mais próximo do
   GSoC.
+
+**Com a apresentação "Computação heterogênea na DE1-SoC" (trabalho de um professor da USP; ARM + cluster Snitch, 14/12/2026):**
+- É a mesma pergunta do Dagger: compensa mandar o trabalho para outro processador, contando o caminho até lá?
+  Lá, o kernel com SSR fica 6,08× mais rápido, mas a aplicação só 1,28×; com 64 repetições por job, 5,49×.
+  Aqui, o token de brinquedo leva 2,8 ms em Julia puro e ~120 ms no Datadeps.
+- A diferença: na placa quem pesa é a banda da ponte (80% do tempo é mover dados); no nosso decode, os dados
+  que cruzam são pequenos (4 KB de ativação por token) e quem pesa é o caminho do comando (o custo por task).
+- Um dígito vira 200 jobs pequenos, como um token vira ~200 kernels: é o argumento das tasks grossas (0.12).
+- Experimento que sai daí: a "curva do slide 10" no Dagger, medindo tokens/s contra o número de kernels
+  agrupados por task (1, 2, 4… 64), para escolher a granularidade da arquitetura A com número, não com chute.
+- "Sem coerência de cache, o software decide o que vai para cada memória e move por DMA" (Occamy, Manticore)
+  é a razão de existir runtime com In/Out/InOut: o CellSs (Bellens, Pérez, Badia, Labarta; SC'06), avô do
+  OmpSs e do `depend` do OpenMP, nasceu para o Cell, que tinha scratchpad + DMA como o Snitch. Bom assunto
+  para os aceleradores exóticos do Felipe. <https://www.ac.upc.edu/RR/2006/13.pdf>
+- Ideias para a arquitetura que saem do desenho dele:
+  - firmware residente + descritor de job + campainha = o executor persistente (C), e o descritor é o buffer de
+    parâmetros que a B precisa (posição, tamanho do KV). A regra "a janela é de quem tem o job" é o protocolo
+    de entrega entre o processo e o kernel persistente, sem lock;
+  - a mesma campainha entre processos (escrita one-sided do descritor + sinal, como `put_signal` do NVSHMEM)
+    tiraria as idas e voltas do worker no decode;
+  - "roofline do runtime": no eixo x, trabalho por task; a rampa é o custo por task do Dagger. A rota 1 dele
+    (menos bytes por conta) é a A/fusão (tasks maiores); a rota 2 (rampa mais alta) é a B/C e o RMA;
+  - a decomposição multiplicativa do slide 12 (30× = 51 ÷ 10 × 5,75) como método para explicar os ~120 ms
+    do token no Datadeps.

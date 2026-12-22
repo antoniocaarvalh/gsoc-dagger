@@ -45,6 +45,28 @@ o modelo não couber num acelerador só.
    próximas da meta de rodar em qualquer lugar.
 5. **O desenho da engine no Dagger:** o que reaproveitar de cada uma e onde o Dagger entra.
 
+**Mapa de estudo em imagem (13/12/2026):** `desenhos/estudo_inference_engine.png`. São 10 blocos na ordem do
+cronograma do Felipe; cada um diz o que estudar, por que importa, onde ler e um "pronto quando" prático.
+- **Até meados de janeiro:**
+  1. como um LLM gera texto;
+  2. roofline e por que o decode é limitado por memória;
+  3. o formato do HF (config, safetensors, tokenizer);
+  4. como as engines são feitas (llama.cpp, vLLM, SGLang).
+- **Protótipo do fim de janeiro:**
+  5. kernels portáveis em Julia;
+  6. o Dagger para inferência;
+  7. medir de verdade.
+- **Fevereiro e março:**
+  8. memória e serving;
+  9. distribuição e comunicação (o GSoC);
+  10. tirar o custo do runtime (arquitetura B).
+- **Códigos pequenos para estudar:**
+  - llama2.c (Karpathy): um Llama inteiro num arquivo C;
+  - Jjama3.jl: Llama 3 em Julia;
+  - nano-vllm (<https://github.com/GeeeekExplorer/nano-vllm>): um vLLM em ~1.200 linhas de Python, com
+    prefix cache, TP e CUDA Graphs;
+  - TileInfer.jl: um vLLM pequeno em Julia.
+
 ## Perguntas em aberto
 
 - Os 50 tokens/s valem para qual modelo (tamanho, quantização) e qual hardware de referência?

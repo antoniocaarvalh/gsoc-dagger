@@ -33,7 +33,8 @@ detalhe). O contexto original do projeto está em `contexto/CLAUDE_do_Dagger.md`
 - **Pesquisa:** sempre procure artigos e outros runtimes (Legion/Realm, StarPU, PaRSEC, HPX, PGAS/SHMEM,
   MPI RMA) para melhorar as ideias e sair da caixinha; cite as fontes e registre no `IDEIAS.md`.
 - **Arquitetura da engine:** antes de discutir ou decidir a arquitetura da Inference Engine, releia o
-  `PESQUISA_INFERENCIA.md` (o mapa de decisões na seção 16, as ideias na seção 0 e as lacunas na seção 17),
+  `PESQUISA_INFERENCIA.md` (o mapa de decisões e as arquiteturas candidatas na seção 16, com os desenhos em
+  `desenhos/`, as ideias na seção 0 e as lacunas na seção 17),
   compare as opções citando os artigos e proponha ideias novas. Artigos novos sobre a engine e o que for
   decidido entram nesse arquivo.
 - **Chave do Jev:** fica na variável de ambiente `TYPESAFE_API_KEY`. Nunca leia, imprima ou grave a chave em
@@ -157,6 +158,12 @@ julia setup.jl
 - `INFERENCIA.md`: a Inference Engine com o Dagger (objetivo, metas, plano de estudo).
 - `PESQUISA_INFERENCIA.md`: os artigos recentes que casam com a engine, as ideias novas, o mapa de decisões de
   arquitetura e as lacunas.
+- `desenhos/`: os desenhos (PNG) das arquiteturas candidatas da engine e o mapa de estudo
+  (`estudo_inference_engine.png`).
+- `PROJETOS_FAPESP_GSOC.md`: a divisão entre a bolsa FAPESP (com o Alfredo Goldman, IME-USP, a partir de
+  1º/03/2027: representação e escalonamento da inferência como grafo de tarefas) e o GSoC (melhorias no código do
+  Dagger que saírem dessa análise), com o formulário e o que falta decidir.
+- `obsidian/Entendendo a estrutura/`: notas de estudo (Obsidian) com o primeiro protótipo da engine passo a passo.
 - `ESTUDO_RMA.md`: plano de estudo de MPI RMA (referências, aulas e o que importa para o Dagger).
 - `prs/`: patches de cada PR (`antigos_com_B/` é a versão anterior, com a mudança no `wait_all`).
 - `resultados/`: CSVs das medições.
