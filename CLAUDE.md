@@ -157,7 +157,7 @@ julia setup.jl
 - `PLANO_PRS.md`: os PRs em detalhe.
 - `INFERENCIA.md`: a Inference Engine com o Dagger (objetivo, metas, plano de estudo).
 - `PESQUISA_INFERENCIA.md`: os artigos recentes que casam com a engine, as ideias novas, o mapa de decisões de
-  arquitetura e as lacunas.
+  arquitetura, as lacunas e, na seção 18, a avaliação da arquitetura com medições.
 - `desenhos/`: os desenhos (PNG) das arquiteturas candidatas da engine e o mapa de estudo
   (`estudo_inference_engine.png`).
 - `PROJETOS_FAPESP_GSOC.md`: a divisão entre a bolsa FAPESP (com o Alfredo Goldman, IME-USP, a partir de
@@ -167,6 +167,9 @@ julia setup.jl
 - `ESTUDO_RMA.md`: plano de estudo de MPI RMA (referências, aulas e o que importa para o Dagger).
 - `prs/`: patches de cada PR (`antigos_com_B/` é a versão anterior, com a mudança no `wait_all`).
 - `resultados/`: CSVs das medições.
+- `avaliacao_engine/`: medições e testes de contrato da arquitetura proposta na seção 18 do `PESQUISA_INFERENCIA.md`
+  (só CPU, modelos minúsculos). Precisam de um ambiente com Dagger e, no `contratos.jl`, também OpenCL, pocl_jll,
+  Adapt e KernelAbstractions, que não estão no `Project.toml`; os `.py` rodam com `python3` puro.
 - `contexto/`: o `CLAUDE.md` original do repositório do Dagger.
 - **Scripts:**
   - `tempo_lancamento.jl`, `perfil_lancamento.jl`, `limite_greedy.jl`, `bench_dagspec.jl`: laço de lançamento

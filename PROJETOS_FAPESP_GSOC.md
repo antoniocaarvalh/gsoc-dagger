@@ -53,8 +53,9 @@ primeira inference engine portável em desempenho por estar implementada num run
    em hardware heterogêneo com o escalonador decidindo pelo custo; análises de desempenho sobre o grafo
    (caminho crítico, custo por tarefa, roofline por estágio); o custo da interface entre o runtime e o
    acelerador, onde entra a área de co-design do Alfredo.
-3. **Protótipo de validação:** uma engine mínima sobre o Dagger (Llama 3.2 1B, FP16, uma e depois duas
-   GPUs, tarefas grossas), medida contra Julia puro e llama.cpp. Os 7 passos estão na nota 06 do Obsidian.
+3. **Protótipo de validação:** uma engine mínima sobre o Dagger (Qwen3-0.6B, que não exige login como o
+   Llama 3.2 1B; FP16, uma e depois duas GPUs, tarefas grossas), medida contra Julia puro e llama.cpp. O plano
+   atualizado, com um "pronto quando" por passo, está no `INFERENCIA.md`; a nota 06 do Obsidian tem a versão anterior.
 
 ### As perguntas de pesquisa
 
@@ -66,7 +67,9 @@ primeira inference engine portável em desempenho por estar implementada num run
 3. **Escalonamento heterogêneo:** onde cada parte do grafo roda em hardware misturado, guiado por custo
    medido.
 4. **Modelos de execução:** o mesmo grafo alimentando execução dinâmica, cronograma pronto antes da
-   execução (os AOT schedulers do Julian) ou um executor persistente na GPU.
+   execução (os AOT schedulers do Julian) ou um executor persistente na GPU. As medições da seção 18 do
+   `PESQUISA_INFERENCIA.md` mostram que tasks vivas entre os tokens custam mais de 10 vezes menos, mas tiram o
+   grafo do escalonador; chegar perto desse custo sem esconder o grafo é o centro desta pergunta.
 5. **Análise de desempenho:** o que o grafo permite medir e explicar (roofline, decomposição do tempo,
    métrica de portabilidade de desempenho de Pennycook).
 

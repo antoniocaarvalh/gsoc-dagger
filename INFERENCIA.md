@@ -67,9 +67,37 @@ cronograma do Felipe; cada um diz o que estudar, por que importa, onde ler e um 
     prefix cache, TP e CUDA Graphs;
   - TileInfer.jl: um vLLM pequeno em Julia.
 
+## Proposta de arquitetura (22/12/2026, para discutir)
+
+A avaliação completa, com medições, artigos e o diferencial, está na seção 18 do `PESQUISA_INFERENCIA.md`. As notas
+05 e 06 do Obsidian ainda mostram o desenho anterior.
+
+- **O desenho:** o código do modelo gera um grafo de tarefas do token, e quatro escolhas por multiple dispatch dizem
+  como ele roda (modelo, kernel, dispositivo e modo de execução).
+- **O Dagger ajuda, se usado no nível certo:** ele decide onde cada parte roda e move os dados. A velocidade vem dos
+  kernels, e o custo do runtime só some com tasks grossas e persistentes. As persistentes escondem o grafo do
+  escalonador, então ficam como piso de custo: a pesquisa (o foco da bolsa) é chegar perto delas sem perder o grafo.
+- **Primeiro modelo: Qwen3-0.6B, no lugar do Llama 3.2 1B.** O Llama exige login e aceite de termos, o que quebra o
+  "baixar e rodar", e o TileInfer.jl já publicou números com o Qwen3-0.6B, o que dá uma comparação em Julia.
+
+O protótipo até o fim de janeiro, em passos com um "pronto quando":
+
+1. **Carregar** o Qwen3-0.6B. Pronto quando nomes e formas batem com o config.
+2. **Acertar na CPU e gravar o grafo**, em Float32 e sem Dagger. Pronto quando os logits batem com os do Transformers.
+3. **Gerar com KV sob demanda** (meta: meados de janeiro). Pronto quando o texto é igual com e sem cache.
+4. **Rodar na GPU.** Pronto quando nenhum arquivo de modelo mudou e existe a % da banda usada.
+5. **Pôr o Dagger, com os modos dinâmico e persistente.** Pronto quando os dois dão os mesmos tokens em Float32 e
+   logits dentro da tolerância em FP16, e o runtime custa menos de 5% do token.
+6. **Mover um estágio** (meta: fim de janeiro). Pronto quando um modelo parado devolve a VRAM e depois continua a
+   mesma conversa.
+
+Se o prazo apertar, o passo 6 vai para fevereiro. Depois do protótipo vêm um modelo híbrido, um MoE e dois estágios em
+GPUs de fabricantes diferentes, que são o que prova que a engine é geral.
+
 ## Perguntas em aberto
 
-- Os 50 tokens/s valem para qual modelo (tamanho, quantização) e qual hardware de referência?
+- Os 50 tokens/s valem para qual modelo (tamanho, quantização) e qual hardware de referência? A banda que cada
+  modelo pede está na seção 18.3 do `PESQUISA_INFERENCIA.md`.
 - Batch 1 (um usuário) ou servir vários usuários ao mesmo tempo?
 - Quais aceleradores da Microsoft exatamente, e existe caminho para eles a partir de Julia?
 

@@ -4,7 +4,8 @@ Levantamento de 13/12/2026, para usar na hora de desenhar a engine (`INFERENCIA.
 No mesmo dia ele foi ampliado com três seções: como juntar portabilidade e velocidade (seção 14), o que HPC e
 programação paralela trazem (seção 15) e um **mapa de decisões de arquitetura** (seção 16), que é por onde
 começar quando formos montar a engine. Os desenhos das arquiteturas candidatas estão em `desenhos/`, descritos
-na seção 16.12.
+na seção 16.12. Em 22/12/2026 entrou a **avaliação da arquitetura** (seção 18), com medições, artigos novos e o
+que mudaria no mapa da seção 16.
 Conferências olhadas: OSDI, SOSP, NSDI, ASPLOS, EuroSys, FAST, MLSys, ISCA, MICRO, SC (e o workshop WACCPD),
 ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos até dezembro de 2026.
 
@@ -44,8 +45,8 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
     demanda; já roda em mais de 10.000 GPUs.
   - Aegaeon (SOSP'25): até 7 modelos por GPU, troca de modelo em menos de 1 s, 82% menos GPUs na Alibaba.
   - vAttention (ASPLOS'25): KV contíguo na memória virtual, com memória física sob demanda.
-- **A lacuna:** todos dependem das APIs de memória virtual da CUDA, e nenhum estende a memória para o host,
-  para outra GPU ou para outro nó de forma portável.
+- **A lacuna:** quase todos dependem das APIs de memória virtual da CUDA (o wiki do kvcached já cita ROCm), e
+  nenhum estende a memória para o host, para outra GPU ou para outro nó de forma portável.
 - **Para nós:** MemPool + arena + tabela de blocos explícita (que é portável) dão memória elástica em qualquer
   fabricante, com transbordo para a CPU ou para outra máquina. É o cenário do Julian: Bonsai, Bekko e Qwen na
   mesma máquina, sem reservar nada de cara.
@@ -157,8 +158,8 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
 ### 0.12 Hierarquia de granularidade: o Dagger orquestra no grosso, a GPU executa no fino
 
 - **O que a literatura mostra:**
-  - Pelo Task Bench, um runtime de tasks só compensa com custo abaixo de ~100 µs por task, e um kernel de
-    decode leva poucos µs.
+  - Pelo Task Bench, ~100 µs é o menor tamanho de **tarefa** que os runtimes mais eficientes sustentam em
+    escala, e um kernel de decode leva poucos µs.
   - Megakernels, SubGPU pipelining (NVIDIA, 2026) e Kitsune (TACO'25) organizam o trabalho fino dentro da
     própria GPU: estágios espaciais em grupos de SMs, ou filas em anel entre blocos.
 - **Para nós:**
@@ -258,7 +259,8 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
     <https://www.usenix.org/conference/osdi25/presentation/zhu-kan>
 - ★ **Task Bench** (Slaughter et al., SC'20) e **Posner et al.** (arXiv 2601.14608, jan/2026).
   - A métrica METG (Minimum Effective Task Granularity).
-  - O achado: runtimes de task só compensam com custo abaixo de ~100 µs por task.
+  - O achado: ~100 µs é a menor granularidade de tarefa que os sistemas mais eficientes sustentam em escala. É
+    o tamanho da tarefa, e não o custo do runtime por task.
   - O Posner é do grupo que está comparando o Dagger com outros runtimes.
   - **Para nós:** medir o Dagger no decode com a METG (hoje, 55 µs no principal e ~900 µs num worker).
     <https://arxiv.org/abs/1908.05790>, <https://arxiv.org/abs/2601.14608>
@@ -592,9 +594,10 @@ ICLR, NeurIPS, ICML e IWOCL, mais o periódico ACM TACO, arXiv e blogs técnicos
     <https://arxiv.org/abs/2305.09781>
 - **StarPU.**
   - StarONNX (relatório 2024 do time TOPAL, Inria): o ONNX Runtime dentro do StarPU, sem custo significativo.
-  - Um trabalho de 2026, visto só por resumo, implementa um LLM pequeno com StarPU para entender **por que
-    runtimes de tasks não são usados em LLMs**. É o concorrente direto da tese de usar o Dagger em LLMs:
-    achar o texto completo antes de escrever o artigo.
+  - Um trabalho de 2026 (Eyraud-Dubois, Grandsart e Swartvagher, WAMTA'26) **treina** o GPT-2 de 124M no
+    StarPU, só em CPU, com uma task por camada. Por padrão o grafo não teve paralelismo, e ele só veio ao
+    dividir os dados e as operações. Não é inferência, mas GPU, pipeline e CPU + GPU são os próximos passos
+    deles, então vale acompanhar. Vi só os slides: <https://zenodo.org/records/18670719>
   - <https://radar.inria.fr/rapportsactivite/RA2024/topal/TOPAL-RA-2024.pdf>
 - **Clássicos, de memória:**
   - PagedAttention/vLLM (SOSP'23).
@@ -739,7 +742,7 @@ Há quatro estratégias. As três primeiras buscam portabilidade, e a quarta é 
 | **Algoritmos que evitam comunicação** (Cannon, matmul 2.5D; Tesseract no treino) | SPD (arXiv 2502.20727): corta a sincronização da attention, −20% de latência com <1% de perda; comunicação de TP em baixa precisão (arXiv 2411.07942) | — | **Lacuna:** não achei nada desse tipo para o decode |
 | **Migração e balanceamento de carga** (Charm++) | Llumnix | até 36% de economia | Migrar requisição e KV entre processadores |
 | **Álgebra linear densa por tasks** (PLASMA/DPLASMA, Chameleon/StarPU, SLATE; o matmul e o Cholesky do Datadeps) | Prefill com lote grande, TP | — | É onde entra o "linalg em escala" do Felipe |
-| **Benchmark de runtimes** (Task Bench, METG) | — | Limite de ~100 µs por task | Medir o Dagger no decode |
+| **Benchmark de runtimes** (Task Bench, METG) | — | METG de ~100 µs em escala | Medir o Dagger no decode |
 
 ## 16. Mapa de decisões de arquitetura (usar quando formos montar)
 
@@ -779,10 +782,10 @@ decidir de verdade. É um ponto de partida para discutir, não uma decisão toma
   - (c) região gravada e repetida (Datadeps estático, CUDA/HIP Graphs, estilo Apophenia);
   - (d) executor persistente (megakernel);
   - (e) agenda pronta antes da execução (Groq, AOT do Julian).
-- **Evidência:** Task Bench (~100 µs por task), as nossas medidas (~1 ms por task remota), PyGraph, Apophenia,
+- **Evidência:** Task Bench (METG de ~100 µs), as nossas medidas (~1 ms por task remota), PyGraph, Apophenia,
   MPK, Hazy, SHIP.
-- **Recomendação:** (b) no MVP; (c) em fevereiro, que é a pesquisa do Datadeps estático; (d) e (e) como
-  pesquisa e artigo.
+- **Recomendação:** (b) no MVP, medido contra tasks vivas entre os tokens, que são o piso de custo (seção 18.1);
+  (c) em fevereiro, que é a pesquisa do Datadeps estático; (d) e (e) como pesquisa e artigo.
 - **Medir:** ms por token comparado ao Julia puro, a METG e o número de lançamentos por token.
 
 ### 16.4 Memória e KV
@@ -843,6 +846,8 @@ partida a frio.
 - **Métricas:** TTFT, TPOT/ITL, tok/s, % da banda (roofline) por dispositivo, a métrica de Pennycook entre
   fabricantes e a METG do runtime.
 - **Comparar com:** llama.cpp, vLLM, MLX e TileInfer.jl.
+- **Corretude entre chips:** comparar os logits com tolerância, dando o mesmo texto a todos; tokens idênticos só
+  em Float32 (seção 18.5, HEAL).
 
 ### 16.12 Arquiteturas candidatas (desenhadas em 13/12/2026)
 
@@ -918,7 +923,7 @@ Os desenhos estão em `desenhos/` (PNG). Nada foi decidido ainda.
 3. **MPI × NCCL (com GIN) × NVSHMEM × RCCL/rocSHMEM por padrão de comunicação do LLM**, dentro de uma engine e
    com escolha automática. O trabalho da UMD é o mais próximo e cobre só o all-reduce.
 4. **Serving específico para RLM.** Não achei nenhum.
-5. **Um runtime de tasks genérico (AMT) competitivo em inferência.** O StarPU começou a estudar isso, e o
+5. **Um runtime de tasks genérico (AMT) competitivo em inferência.** O StarPU começou pelo treino em CPU, e o
    FlexFlow é o mais próximo.
 6. **Colocação heterogênea automática e portável.** O Helix e o prima.cpp estão presos a um formato ou a um
    hardware.
@@ -929,3 +934,170 @@ Os desenhos estão em `desenhos/` (PNG). Nada foi decidido ainda.
 10. **Uma engine de LLM avaliada com a métrica de portabilidade de desempenho do HPC** em vários fabricantes.
 11. **Registro de kernels por multiple dispatch + autotuning dentro de um runtime distribuído.** O TokenSpeed
     tem o registro, mas roda num nó e em Python.
+
+## 18. Avaliação da arquitetura (22/12/2026)
+
+Uma revisão do mapa da seção 16, com medições pequenas e artigos que ainda não estavam aqui. **É proposta para
+discutir, nada foi decidido.** As medições são só em CPU, com modelos minúsculos de pesos aleatórios; falta
+provar em GPU de verdade. Os scripts estão em `avaliacao_engine/`.
+
+### 18.1 O desenho proposto
+
+O centro da engine é o grafo de tarefas de um token, gravado a partir do próprio código do modelo. Quatro
+escolhas independentes, todas por multiple dispatch, dizem como ele roda:
+
+| Escolha | O que decide |
+|---|---|
+| modelo | o que calcular, lido do `config.json` (o `layer_types` já diz o tipo de cada camada) |
+| kernel | como calcular, pelo tipo do peso e do array; o genérico sempre existe |
+| dispositivo | onde cada parte roda: um plano que é só uma lista de camadas por dispositivo |
+| execução | como o grafo roda: dinâmico, persistente, gravado (B) ou megakernel (C) |
+
+- **O quarto dispatch é o que muda em relação ao desenho atual.** O contrato `step!(exec, desc)` já apontava para
+  ele.
+- **Tasks persistentes como piso de custo, e não como resposta:** uma task por estágio, viva entre os tokens,
+  custa pouco porque tira o Dagger do caminho. A cada token sobra só um `Channel` do Julia, e o escalonador
+  deixa de ver o grafo. Como a bolsa FAPESP é justamente sobre representar e escalonar a inferência como grafo
+  de tarefas, esse modo serve de referência: a pergunta de pesquisa é chegar perto do custo dele **sem esconder
+  o grafo do escalonador**, por exemplo transformando a região gravada em tasks persistentes que o runtime
+  continua enxergando (item 1 de 18.4). Na engine, ele pode ser o modo de produção enquanto isso não existe.
+- **Mover um estágio é a operação central:** serve para dividir um modelo grande, devolver a VRAM de um modelo
+  parado e reagir a um dispositivo que entra ou sai.
+- **Estado genérico por camada, e não só KV cache:** pela estimativa de uma leitura automática do código (ainda a
+  conferir à mão), cerca de 16 das 56 famílias de modelos que entraram no Transformers em 2026 têm estado
+  recorrente.
+
+Cinco regras mantêm a engine geral:
+
+1. Todo modelo roda na CPU com o kernel genérico, que é a referência para conferir os outros.
+2. Nenhum arquivo de modelo cita dispositivo, e nenhum kernel cita modelo.
+3. O plano é um dado: trocar de máquina muda a lista, e não o código.
+4. Ninguém aloca memória fora do registro da engine.
+5. Formas fixas nos kernels: o KV dobra quando enche, e uma máscara esconde o que está vazio.
+
+### 18.2 O que foi medido
+
+Julia 1.11.7 no Linux, 4 núcleos, Dagger 0.22.7 (commit `5888e70`, sem os PRs #776, #777 e #782). Os números das
+outras notas são de Windows e de outra branch, então compare as proporções, e não os valores absolutos.
+
+| Custo extra por token, um estágio | No mesmo processo | Num worker |
+|---|---|---|
+| `@spawn` a cada token | 67 µs | 2,3 ms |
+| task persistente + canal | 6 µs | 0,15 ms |
+
+Os valores variam entre rodadas: outra, no mesmo processo, deu 93 µs e 4 µs. Nas duas, a task persistente saiu
+mais de 10 vezes mais barata.
+
+| O mesmo grafo de 28 camadas | Tasks por token | Custo extra por token |
+|---|---|---|
+| uma task por operação | 366 | 36 a 41 ms |
+| uma task por camada | 28 | ~4 ms |
+| dois estágios, tasks novas | 2 | 0,8 a 0,9 ms |
+| dois estágios, tasks persistentes | 2 | ~0,5 ms |
+
+- **Portabilidade do código:** o mesmo modelo deu os mesmos 60 tokens em seis distribuições (OpenCL via PoCL, CPU e
+  outro processo), inclusive trocando o plano no meio da geração (`contratos.jl`).
+- **Onde o KV nasce importa:** um KV de 64 MB criado no processo principal custou 179 ms por token, porque vai e
+  volta; criado no worker, 2 ms (`kv_origem.jl`).
+- **Um token quase não tem paralelismo:** trabalho total ÷ caminho crítico dá 1,33 no Qwen3-0.6B, 1,39 no Qwen3-8B
+  e 2,38 no Qwen3-30B-A3B (`paralelismo_do_grafo.py`). A conta pesa cada tarefa pelos pesos lidos e dá peso zero
+  à leitura do KV, que cresce com o contexto, então vale para contextos curtos. O ganho do escalonamento tem de
+  vir de vários pedidos, prefill, MoE, especulação ou agentes.
+
+### 18.3 Os 50 tokens/s
+
+O orçamento é de 20 ms por token. Com dois estágios persistentes, o Dagger gasta ~2,5% dele; com uma task por
+operação, estoura sozinho. Quem limita é a banda de memória. Este é o piso, só para ler os pesos em FP16:
+
+| Modelo | GB lidos por token | Banda para 50 tokens/s |
+|---|---|---|
+| Qwen3-0.6B | 1,2 | ~60 GB/s |
+| Qwen3-30B-A3B (MoE) | 6,1 | ~304 GB/s |
+| Qwen3-8B | 15,1 | ~757 GB/s |
+
+Um modelo denso de 8B nessa velocidade pede GPU de ponta ou quantização.
+
+### 18.4 O que melhorar no Dagger para uma engine
+
+1. **Transformar uma região gravada em tasks persistentes.** É o que o Legion fez (18.5), e junta a A persistente
+   com a B.
+2. **Tratar a VRAM como recurso gerenciado.** O MemPool hoje cobre RAM e disco.
+3. **Tirar idas e voltas da task remota,** começando pelo `isopen(return_queue)`.
+4. **Acordar o `spawn_streaming` por evento.** Hoje o laço de espera do buffer dorme 1 ms depois de algumas
+   voltas (`RINGBUFFER_PARK_SECONDS` em `src/stream-buffers.jl`), e três estágios em cadeia levaram ~5 ms por valor
+   (`streaming.jl`). O `sleep` é proposital: um laço só com `yield()` trava o processo quando as tasks viram
+   "sticky", como explica o comentário no código. Trocar por evento precisa manter essa garantia.
+5. **Dar controle sobre a conversão de argumentos.** O Dagger converte `Vector` em array do dispositivo sozinho, e a
+   engine precisa decidir isso.
+
+### 18.5 Artigos novos
+
+Lidos por trechos, salvo quando dito. A maioria é preprint, e os números são dos autores. Em 23/12/2026 os
+títulos e os resumos foram conferidos por busca; o que não aparece no resumo está marcado como "a conferir".
+
+- ★ **On the Duality of Task and Actor Programming Models** (Yadav et al., Stanford e NVIDIA).
+  - Compila o grafo de tasks do Legion em atores persistentes, sem mudar as aplicações.
+  - Pelo resumo, melhora de 1,3 a 5,0× o strong scaling de aplicações do Legion sem modificá-las. A queda da
+    menor task viável (4,6× num nó, para 25 µs) foi lida num trecho e ainda precisa ser conferida no texto.
+  - **Para nós:** a base do item 1 de 18.4. <https://arxiv.org/abs/2508.16522>
+- ★ **PipeLive** (arXiv 2604.12171).
+  - Move camadas entre GPUs com o modelo rodando, com pausas de até ~10 ms: copia enquanto roda e só para para
+    enviar o que mudou.
+  - Ganho sobre a melhor divisão fixa: 8,65% na latência média e 0,21% no throughput (números a conferir no
+    texto; a pausa de ~10 ms está no resumo). Só NVIDIA, e deixa em aberto quando mover.
+  - **Para nós:** defender "mover um estágio" pela memória, e não pela velocidade.
+    <https://arxiv.org/abs/2604.12171>
+- ★ **HEAL** (arXiv 2606.21023, NeurIPS'26).
+  - Contra uma referência em FP32, o FP16 mudou de 3,8% a 6,0% das respostas, e o BF16, de 8,0% a 16,5% (média de
+    A100, H100 e MI300X; números a conferir no texto, porque o resumo não os traz). A proposta deles chega à
+    reprodutibilidade do FP32 com até 6,7× menos custo extra.
+  - **Para nós:** "mesmos tokens" não serve de teste entre chips. <https://arxiv.org/abs/2606.21023>
+- **KTransformers** (SOSP'25).
+  - Parte dos experts na CPU: decode 1,25 a 1,76× mais rápido que o llama.cpp em precisão cheia.
+  - **Para nós:** o MoE é um bom segundo modelo, porque é onde o grafo tem o que escalonar.
+    <https://dl.acm.org/doi/10.1145/3731569.3764843>
+- **DuoDecoding** (arXiv 2503.00784).
+  - Rascunho na CPU junto com o modelo na GPU: 1,58× e 2,61× em dois modelos de 7B, contra 1,42× e 1,80× da
+    especulação comum.
+  - **Para nós:** paralelismo de verdade para um usuário só. <https://arxiv.org/abs/2503.00784>
+- **Exact Makespan Bounds…** (arXiv 2610.21815, só o resumo).
+  - Fórmula exata do tempo de um pipeline com estágios desiguais.
+  - **Para nós:** com um pedido, minimizar a soma dos estágios; com muitos, o estágio mais lento. Com bandas de
+    exemplo e sem batching, refazer o plano rendeu no máximo 1,21× (`plano_por_carga.py`).
+    <https://arxiv.org/abs/2610.21815>
+- **Simuladores:** o StarPU com SimGrid (Stanisic et al., 2015) prevê o tempo com erro abaixo de 6% em álgebra linear
+  densa; para LLM, o BLIS (arXiv 2610.14255) tem erro mediano de 6,7%, e o LLMServingSim 2.0 (arXiv 2602.23036)
+  simula sobre um grafo de operadores.
+  - **Para nós:** testar escalonadores sobre o grafo gravado sem ter as GPUs.
+    <https://core.ac.uk/download/49527457.pdf>, <https://arxiv.org/abs/2610.14255>,
+    <https://arxiv.org/abs/2602.23036>
+- **Throughput-Optimal Scheduling…** (Dai et al., arXiv 2504.07347).
+  - Nas hipóteses do artigo, todo escalonador que sempre enche o lote atinge o throughput máximo.
+  - **Para nós:** medir latência e memória, e não só throughput. <https://arxiv.org/abs/2504.07347>
+- **DaggerFFT** (com o Julian entre os autores, arXiv 2601.12209).
+  - Até 2,6× sobre outras bibliotecas em CPU e 1,35× em GPU. Com 256 processos num problema pequeno, o escalonamento
+    toma 70,5% do tempo.
+  - **Para nós:** a granularidade decide, com dados do próprio Dagger. <https://arxiv.org/abs/2601.12209>
+- **A Granularity Characterization of Task Scheduling Effectiveness** (Taghipour Anvari e Kaeli, Northeastern,
+  arXiv 2602.20561).
+  - Com G = tempo do kernel ÷ custo do runtime, o escalonamento dinâmico compensaria com G > 10 e atrapalharia
+    com G ≤ 1. O resumo não cita o Dagger nem esses limites: conferir no texto em que runtime foi medido.
+  - **Para nós:** com 67 µs por task local, cada task pede ~0,7 ms de trabalho. <https://arxiv.org/abs/2602.20561>
+
+### 18.6 O diferencial que dá para defender
+
+| Afirmação | Dá? | Por quê |
+|---|---|---|
+| primeira engine portável | não | llama.cpp; o MAX roda em NVIDIA, AMD e Apple |
+| primeira portável em desempenho | não com essas palavras | LlamaWeb (arXiv 2605.20706), backend WebGPU do llama.cpp que se diz portável em desempenho, medido em GPUs de 4 fabricantes, uma por vez |
+| primeira sobre um runtime AMT | não | FlexFlow Serve, sobre o Legion, com suporte a NVIDIA e AMD |
+| primeira em Julia | não | TileInfer.jl e Jjama3.jl |
+| primeira a tratar a inferência como DAG em hardware misto | não, num caso específico | DOPS (arXiv 2607.25498), escalonamento de operadores em sistemas NPU + PIM |
+| primeira a misturar fabricantes, ou a mudar a divisão rodando | não, se for uma coisa só | llama.cpp com CUDA + Vulkan; PipeLive |
+| **primeira a juntar grafo de tarefas, runtime AMT genérico e multiple dispatch nas quatro escolhas** | **sim, até onde procurei** | nenhum dos trabalhos acima junta as três coisas |
+
+Para dizer "portável em desempenho", falta medir em pelo menos três fabricantes e resumir com a métrica de Pennycook
+(16.11). A busca foi feita em 22/12/2026 e vale ser repetida antes de escrever o artigo. A frase do e-mail do Felipe
+("primeira inference engine verdadeiramente portável em desempenho por estar implementada em um AMT runtime")
+precisa ser ajustada com ele para a versão da última linha da tabela, já que o FlexFlow Serve roda sobre um
+runtime AMT e o LlamaWeb já se apresenta como portável em desempenho.
